@@ -8,6 +8,7 @@
 
   Atelier.STORAGE_KEYS = {
     THEME: 'atelier2010_theme',
+    VOLUME: 'atelier2010_volume_v1',
     BOUQUET: 'atelier2010_bouquet_v1',
     WISHES: 'atelier2010_wishes_v1',
     LIKED_WISHES: 'atelier2010_liked_wishes_v1',

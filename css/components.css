@@ -1702,6 +1702,124 @@
   gap: 4px;
 }
 
+.audio-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--space-2);
+}
+
+.audio-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 68px;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (min-width: 640px) {
+  .audio-volume-slider {
+    width: 86px;
+  }
+}
+
+.audio-volume-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-gold-bright) var(--vol-pct, 40%),
+    var(--color-border-strong) var(--vol-pct, 40%),
+    var(--color-border-strong) 100%
+  );
+}
+
+.audio-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--color-gold-bright);
+  border: 2px solid var(--color-surface-solid);
+  box-shadow: 0 0 10px rgba(230, 199, 139, 0.55);
+  transition: transform var(--dur-instant) var(--ease-spring),
+              box-shadow var(--dur-fast) ease;
+}
+
+[data-theme="light"] .audio-volume-slider::-webkit-slider-thumb {
+  background: var(--color-primary);
+  border-color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(155, 33, 66, 0.35);
+}
+
+.audio-volume-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+.audio-volume-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--color-border-strong);
+}
+
+.audio-volume-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-gold-bright));
+}
+
+.audio-volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-gold-bright);
+  border: 2px solid var(--color-surface-solid);
+  box-shadow: 0 0 10px rgba(230, 199, 139, 0.55);
+}
+
+.audio-volume-value {
+  display: none;
+  min-width: 30px;
+  text-align: right;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .audio-volume-value {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 479px) {
+  .audio-deck {
+    gap: var(--space-2);
+    padding: 6px 10px;
+    right: var(--space-2);
+    max-width: calc(100vw - var(--space-4));
+  }
+
+  .audio-meta {
+    min-width: 86px;
+    max-width: 112px;
+  }
+
+  .audio-volume-wrap {
+    gap: 2px;
+    padding-right: 2px;
+  }
+
+  .audio-volume-slider {
+    width: 54px;
+  }
+}
+
 .audio-mini-btn {
   width: 38px;
   height: 38px;

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Atelier 20/10 — Painterly Yozakura Sakura Tree, Mirror Reflection & Stardust
-   Pre-rendered blossom sprites for silky 60-144fps GPU-friendly rendering
+   Atelier 20/10 — Realistic Botanical Sakura Tree Engine & Ambient Stardust
+   Recursive multi-generation boughs, cherry bark lenticels, 3-depth layered
+   blossom clouds anchored to twigs, angled petals/buds & moonlit ground pool
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -9,6 +10,15 @@
 
   function rand(min, max) {
     return min + Math.random() * (max - min);
+  }
+
+  /* Deterministic PRNG so the sculpted sakura silhouette is always art-directed */
+  function createRng(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
   }
 
   function lerp(a, b, t) {
@@ -24,79 +34,155 @@
   }
 
   function easeOutBack(t) {
-    const c1 = 1.65;
+    const c1 = 1.45;
     const c3 = c1 + 1;
     return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   }
 
-  /* Create crisp offscreen sprite for painterly 5-petal sakura blossom */
-  function createBlossomSprite(palette) {
-    const size = 64;
-    const half = size / 2;
-    const radius = 25;
-    const off = document.createElement('canvas');
-    off.width = size;
-    off.height = size;
-    const ctx = off.getContext('2d');
-
-    ctx.translate(half, half);
-
-    // Subtle soft glow behind each blossom
-    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 1.15);
-    halo.addColorStop(0, palette.glow);
-    halo.addColorStop(1, 'transparent');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 1.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 5 notched sculpted sakura petals with radial gradient
-    for (let i = 0; i < 5; i++) {
-      ctx.save();
-      ctx.rotate(((Math.PI * 2) / 5) * i);
-      const grad = ctx.createLinearGradient(0, 0, 0, -radius);
-      grad.addColorStop(0, palette.inner);
-      grad.addColorStop(0.55, palette.mid);
-      grad.addColorStop(1, palette.tip);
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(radius * 0.38, -radius * 0.18, radius * 0.66, -radius * 0.86, radius * 0.14, -radius);
-      ctx.lineTo(0, -radius * 0.82);
-      ctx.lineTo(-radius * 0.14, -radius);
-      ctx.bezierCurveTo(-radius * 0.66, -radius * 0.86, -radius * 0.38, -radius * 0.18, 0, 0);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Golden stamen filaments + luminous center
-    ctx.strokeStyle = palette.stamen;
-    ctx.lineWidth = 0.9;
-    for (let i = 0; i < 8; i++) {
-      const a = ((Math.PI * 2) / 8) * i + 0.2;
-      const sx = Math.cos(a) * (radius * 0.34);
-      const sy = Math.sin(a) * (radius * 0.34);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(sx, sy);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
-      ctx.fillStyle = palette.core;
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.16, 0, Math.PI * 2);
-    ctx.fillStyle = palette.core;
-    ctx.fill();
-
-    return off;
+  function quadPoint(p0, p1, p2, t) {
+    const inv = 1 - t;
+    return {
+      x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+      y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y,
+    };
   }
 
-  /* 3D tumbling sakura petal */
+  /* ------------------------------------------------------------------------
+     Pre-rendered Realistic Botanical Sakura Sprites (Front, Side, Bud, Soft Cloud)
+     ------------------------------------------------------------------------ */
+  function createSakuraSprites(paletteSet) {
+    const out = { front: [], angled: [], bud: [], cloud: [] };
+
+    // 1. Soft painterly blossom cloud puff (provides lush organic botanical volume)
+    paletteSet.clouds.forEach(function (c) {
+      const size = 96;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const ctx = off.getContext('2d');
+      const half = size / 2;
+      const g = ctx.createRadialGradient(half, half * 0.9, 4, half, half, half);
+      g.addColorStop(0, c.inner);
+      g.addColorStop(0.52, c.mid);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(half, half, half, 0, Math.PI * 2);
+      ctx.fill();
+      out.cloud.push(off);
+    });
+
+    // 2. Crisp 5-petal front-facing sakura blossom with delicate notch & stamens
+    paletteSet.blooms.forEach(function (pal) {
+      const size = 68;
+      const half = size / 2;
+      const r = 24;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const ctx = off.getContext('2d');
+      ctx.translate(half, half);
+
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.rotate(((Math.PI * 2) / 5) * i);
+        const grad = ctx.createLinearGradient(0, 0, 0, -r);
+        grad.addColorStop(0, pal.base);
+        grad.addColorStop(0.42, pal.mid);
+        grad.addColorStop(1, pal.tip);
+
+        ctx.beginPath();
+        ctx.moveTo(0, -1);
+        ctx.bezierCurveTo(r * 0.42, -r * 0.16, r * 0.68, -r * 0.84, r * 0.16, -r);
+        ctx.lineTo(0, -r * 0.82);
+        ctx.lineTo(-r * 0.16, -r);
+        ctx.bezierCurveTo(-r * 0.68, -r * 0.84, -r * 0.42, -r * 0.16, 0, -1);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Subtle delicate petal vein sheen
+        ctx.strokeStyle = pal.vein;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.12);
+        ctx.lineTo(0, -r * 0.68);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rosy crimson calyx throat + fine golden anthers
+      const throat = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.34);
+      throat.addColorStop(0, pal.throat);
+      throat.addColorStop(1, 'transparent');
+      ctx.fillStyle = throat;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = pal.stamen;
+      ctx.lineWidth = 0.85;
+      for (let i = 0; i < 9; i++) {
+        const a = ((Math.PI * 2) / 9) * i + 0.15;
+        const len = r * (i % 2 === 0 ? 0.36 : 0.27);
+        const sx = Math.cos(a) * len;
+        const sy = Math.sin(a) * len;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.35, 0, Math.PI * 2);
+        ctx.fillStyle = pal.anther;
+        ctx.fill();
+      }
+
+      out.front.push(off);
+
+      // 3. Angled / 3/4-profile sakura bloom (breaks flat stamp look!)
+      const aOff = document.createElement('canvas');
+      aOff.width = size;
+      aOff.height = size;
+      const actx = aOff.getContext('2d');
+      actx.translate(half, half);
+      actx.scale(1, 0.68);
+      actx.drawImage(off, -half, -half);
+      out.angled.push(aOff);
+    });
+
+    // 4. Delicate unopened sakura rosebuds (dark calyx + plump pink bud)
+    paletteSet.buds.forEach(function (b) {
+      const size = 36;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const ctx = off.getContext('2d');
+      ctx.translate(size / 2, size / 2);
+
+      // Tiny dark reddish sepal cup
+      ctx.fillStyle = b.calyx;
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 3.6, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Plump sakura bud
+      const g = ctx.createRadialGradient(-2, -3, 1, 0, -2, 8);
+      g.addColorStop(0, b.light);
+      g.addColorStop(1, b.deep);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.bezierCurveTo(6.5, -5, 5.5, 4, 0, 6);
+      ctx.bezierCurveTo(-5.5, 4, -6.5, -5, 0, -10);
+      ctx.fill();
+
+      out.bud.push(off);
+    });
+
+    return out;
+  }
+
+  /* Tumbling 3D falling sakura petal */
   function drawSinglePetal(ctx, x, y, size, rotation, tilt, color, alpha) {
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -114,7 +200,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Full-Viewport Ambient Petals, Golden Fireflies & Cinematic Burst FX
+     1. Full-Viewport Ambient Petals, Golden Fireflies & Cinematic Bursts
      ------------------------------------------------------------------------ */
   function createAmbientPetals(canvas) {
     const ctx = canvas.getContext('2d');
@@ -133,19 +219,19 @@
     function getColors() {
       const dark = document.documentElement.getAttribute('data-theme') !== 'light';
       return dark
-        ? ['rgba(249, 178, 199, 0.72)', 'rgba(236, 121, 156, 0.62)', 'rgba(247, 225, 181, 0.58)', 'rgba(255, 228, 236, 0.64)']
-        : ['rgba(232, 134, 162, 0.56)', 'rgba(246, 184, 202, 0.7)', 'rgba(202, 152, 74, 0.42)', 'rgba(206, 98, 130, 0.48)'];
+        ? ['rgba(251, 198, 214, 0.74)', 'rgba(241, 148, 177, 0.64)', 'rgba(247, 225, 181, 0.54)', 'rgba(255, 232, 240, 0.68)']
+        : ['rgba(232, 134, 162, 0.58)', 'rgba(246, 184, 202, 0.72)', 'rgba(202, 152, 74, 0.42)', 'rgba(206, 98, 130, 0.48)'];
     }
 
     function spawnPetal(randomY) {
       const colors = getColors();
-      const depth = rand(0.55, 1.35);
+      const depth = rand(0.55, 1.32);
       return {
         x: rand(-30, width + 30),
         y: randomY ? rand(0, height) : rand(-60, -10),
-        size: rand(4.5, 8.8) * depth,
-        vx: rand(-12, 26) * depth,
-        vy: rand(16, 38) * depth,
+        size: rand(4.2, 8.2) * depth,
+        vx: rand(-12, 24) * depth,
+        vy: rand(16, 36) * depth,
         rot: rand(0, Math.PI * 2),
         vrot: rand(-1.3, 1.3),
         tilt: rand(0, Math.PI * 2),
@@ -162,7 +248,7 @@
       return {
         x: rand(0, width),
         y: randomY ? rand(0, height) : height + rand(10, 50),
-        r: rand(1.1, 2.6),
+        r: rand(1.1, 2.5),
         vx: rand(-8, 8),
         vy: rand(-18, -6),
         phase: rand(0, Math.PI * 2),
@@ -188,7 +274,7 @@
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - rand(20, 90),
           gravity: isGoldSpark ? rand(40, 90) : rand(80, 150),
-          size: isGoldSpark ? rand(1.8, 3.8) : rand(5.5, 11),
+          size: isGoldSpark ? rand(1.8, 3.8) : rand(5.5, 10.8),
           rot: rand(0, Math.PI * 2),
           vrot: rand(-4, 4),
           tilt: rand(0, Math.PI * 2),
@@ -235,8 +321,8 @@
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const petalCount = width < 640 ? 18 : 30;
-      const fireflyCount = width < 640 ? 16 : 28;
+      const petalCount = width < 640 ? 18 : 28;
+      const fireflyCount = width < 640 ? 14 : 24;
       if (petals.length !== petalCount) {
         petals = Array.from({ length: petalCount }, function () { return spawnPetal(true); });
       }
@@ -259,7 +345,6 @@
       ctx.clearRect(0, 0, width, height);
 
       if (!paused) {
-        // Golden Fireflies / Champagne Stardust
         for (let i = 0; i < fireflies.length; i++) {
           const f = fireflies[i];
           f.x += (f.vx + Math.sin(t * 0.8 + f.phase) * 10) * dt;
@@ -268,7 +353,7 @@
             fireflies[i] = spawnFirefly(false);
             continue;
           }
-          const alpha = (0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * f.twinkle + f.phase))) * (isDark ? 0.9 : 0.45);
+          const alpha = (0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * f.twinkle + f.phase))) * (isDark ? 0.88 : 0.42);
           ctx.save();
           ctx.globalAlpha = alpha;
           const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3.5);
@@ -282,7 +367,6 @@
           ctx.restore();
         }
 
-        // Ambient Drifting Petals
         for (let i = 0; i < petals.length; i++) {
           const p = petals[i];
           p.y += p.vy * dt;
@@ -297,7 +381,6 @@
         }
       }
 
-      // Celebratory Fullscreen Burst Particles (always animate even if ambient paused)
       for (let i = burstParticles.length - 1; i >= 0; i--) {
         const bp = burstParticles[i];
         bp.life += dt;
@@ -390,7 +473,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Hero Painterly Sakura Tree with Luminous Moon Halo & Mirror Reflection
+     2. Realistic Multi-Layer Botanical Sakura Tree Stage
      ------------------------------------------------------------------------ */
   function createSakuraTree(canvas, callbacks) {
     const ctx = canvas.getContext('2d');
@@ -408,12 +491,16 @@
     let resizeScheduled = false;
 
     let branches = [];
-    let blossoms = [];
+    let backClouds = [];
+    let backBlossoms = [];
+    let midBlossoms = [];
+    let frontBlossoms = [];
+    let groundPetals = [];
     let driftingPetals = [];
     let ripples = [];
     let sparkles = [];
     let treeFireflies = [];
-    let sprites = [];
+    let sprites = null;
     let pointer = { x: -999, y: -999, active: false };
     let lastTrailTime = 0;
 
@@ -421,37 +508,65 @@
       const dark = document.documentElement.getAttribute('data-theme') !== 'light';
       return {
         dark: dark,
-        barkDark: dark ? '#4F2F37' : '#4E3136',
-        barkMid: dark ? '#774D57' : '#6F4950',
-        barkHighlight: dark ? '#A97882' : '#966A72',
-        horizon: dark ? 'rgba(230, 199, 139, 0.52)' : 'rgba(154, 112, 48, 0.44)',
-        moonCore: dark ? 'rgba(255, 224, 232, 0.22)' : 'rgba(255, 238, 226, 0.52)',
-        moonMid: dark ? 'rgba(236, 122, 156, 0.14)' : 'rgba(244, 174, 194, 0.24)',
-        reflectionColor: dark ? 'rgba(242, 139, 168, 0.16)' : 'rgba(214, 118, 146, 0.14)',
+        barkShadow: dark ? '#261419' : '#332024',
+        barkBase: dark ? '#41252C' : '#4C3137',
+        barkMid: dark ? '#5D3942' : '#68464E',
+        barkRim: dark ? '#B8848E' : '#9B737B',
+        lenticel: dark ? 'rgba(186, 140, 148, 0.28)' : 'rgba(215, 180, 186, 0.34)',
+        moundTop: dark ? '#2A141C' : '#E7D8CE',
+        moundEdge: dark ? 'rgba(16, 7, 11, 0)' : 'rgba(250, 245, 240, 0)',
+        horizon: dark ? 'rgba(230, 199, 139, 0.46)' : 'rgba(154, 112, 48, 0.38)',
+        moonDisk: dark ? 'rgba(255, 244, 224, 0.2)' : 'rgba(255, 246, 232, 0.62)',
+        moonHalo1: dark ? 'rgba(247, 212, 222, 0.16)' : 'rgba(255, 232, 236, 0.45)',
+        moonHalo2: dark ? 'rgba(208, 92, 132, 0.12)' : 'rgba(236, 174, 194, 0.2)',
+        reflectionColor: dark ? 'rgba(242, 146, 176, 0.16)' : 'rgba(218, 128, 156, 0.14)',
         petalColors: dark
-          ? ['#FBC2D3', '#EE88A3', '#FFE7EE', '#F3D299']
-          : ['#F29DB5', '#DE6B8C', '#FAD6E1', '#D4A559'],
-        blossomPalettes: dark
-          ? [
-              { inner: '#FFF6F9', mid: '#FBC2D3', tip: '#E87396', core: '#FFF3CC', stamen: 'rgba(247,225,181,0.75)', glow: 'rgba(242,139,168,0.3)' },
-              { inner: '#FFEBF1', mid: '#F08CA9', tip: '#C73F68', core: '#FFE7A8', stamen: 'rgba(247,225,181,0.75)', glow: 'rgba(214,68,112,0.28)' },
-              { inner: '#FFFFFF', mid: '#FCE0E9', tip: '#F39DB8', core: '#F7DFB3', stamen: 'rgba(230,199,139,0.7)', glow: 'rgba(255,220,232,0.25)' },
-              { inner: '#FFF5E1', mid: '#F8D49D', tip: '#E39A72', core: '#FFFFFF', stamen: 'rgba(255,244,214,0.8)', glow: 'rgba(247,225,181,0.26)' },
-              { inner: '#FFE1EB', mid: '#E3648B', tip: '#A8244D', core: '#FFE8B6', stamen: 'rgba(247,225,181,0.7)', glow: 'rgba(181,39,77,0.26)' },
-            ]
-          : [
-              { inner: '#FFF8FA', mid: '#F9C4D3', tip: '#E07294', core: '#F5C469', stamen: 'rgba(198,142,58,0.65)', glow: 'rgba(232,146,172,0.22)' },
-              { inner: '#FFF0F4', mid: '#EB8FA9', tip: '#BE3A61', core: '#F8D58E', stamen: 'rgba(198,142,58,0.65)', glow: 'rgba(190,58,97,0.18)' },
-              { inner: '#FFFFFF', mid: '#FDE4EC', tip: '#F0A4BC', core: '#E4B15C', stamen: 'rgba(198,142,58,0.6)', glow: 'rgba(245,190,208,0.22)' },
-              { inner: '#FFF8EB', mid: '#F5D6A3', tip: '#DB9A68', core: '#C88D32', stamen: 'rgba(182,126,42,0.6)', glow: 'rgba(220,170,96,0.2)' },
-              { inner: '#FCE6EE', mid: '#DC6588', tip: '#9B2142', core: '#F9DDA0', stamen: 'rgba(198,142,58,0.6)', glow: 'rgba(155,33,66,0.18)' },
-            ],
+          ? ['#FCD5E1', '#F29EB8', '#FFF0F5', '#E8769A', '#F6D9A6']
+          : ['#F5B0C6', '#E07596', '#FDE5ED', '#C95479', '#DEB572'],
+        paletteSet: dark
+          ? {
+              clouds: [
+                { inner: 'rgba(158, 52, 86, 0.48)', mid: 'rgba(122, 34, 66, 0.24)' },
+                { inner: 'rgba(212, 102, 138, 0.42)', mid: 'rgba(168, 62, 98, 0.2)' },
+                { inner: 'rgba(248, 182, 204, 0.36)', mid: 'rgba(218, 118, 152, 0.16)' },
+              ],
+              blooms: [
+                // Deep shaded blossom
+                { base: '#C64C74', mid: '#E37E9F', tip: '#F8BDD0', throat: '#7D1938', vein: 'rgba(255,220,232,0.32)', stamen: 'rgba(247,225,181,0.75)', anther: '#FFF0C4' },
+                // Classic Somei-Yoshino sakura blush
+                { base: '#E489A7', mid: '#F9C4D6', tip: '#FFF4F8', throat: '#A82E55', vein: 'rgba(255,255,255,0.45)', stamen: 'rgba(247,225,181,0.85)', anther: '#FFF6D8' },
+                // Moonlit luminous ivory-pink
+                { base: '#F4B4C9', mid: '#FDE4EC', tip: '#FFFFFF', throat: '#C2466D', vein: 'rgba(255,255,255,0.55)', stamen: 'rgba(247,225,181,0.9)', anther: '#FFFAE6' },
+                // Soft warm rose-champagne bloom
+                { base: '#D96D8E', mid: '#F5B5C5', tip: '#FFF0E6', throat: '#8F2042', vein: 'rgba(255,236,225,0.42)', stamen: 'rgba(250,224,174,0.85)', anther: '#FFF2CC' },
+              ],
+              buds: [
+                { calyx: '#5E2334', light: '#FBBFD3', deep: '#C9426D' },
+                { calyx: '#4F1D2C', light: '#F8A9C2', deep: '#A82851' },
+              ],
+            }
+          : {
+              clouds: [
+                { inner: 'rgba(214, 118, 148, 0.34)', mid: 'rgba(196, 98, 130, 0.14)' },
+                { inner: 'rgba(244, 174, 196, 0.42)', mid: 'rgba(228, 146, 172, 0.16)' },
+                { inner: 'rgba(255, 224, 234, 0.5)', mid: 'rgba(246, 192, 210, 0.18)' },
+              ],
+              blooms: [
+                { base: '#BF4A6F', mid: '#DF7F9F', tip: '#F8C4D4', throat: '#7A1A38', vein: 'rgba(255,232,240,0.35)', stamen: 'rgba(198,142,58,0.72)', anther: '#E6AE4C' },
+                { base: '#DC7F9E', mid: '#F6BED0', tip: '#FFF6F9', throat: '#9E294E', vein: 'rgba(255,255,255,0.55)', stamen: 'rgba(198,142,58,0.75)', anther: '#F0BD62' },
+                { base: '#EEA8BF', mid: '#FDE2EB', tip: '#FFFFFF', throat: '#B83F65', vein: 'rgba(255,255,255,0.65)', stamen: 'rgba(198,142,58,0.7)', anther: '#F4C977' },
+                { base: '#CE6285', mid: '#F0AEBF', tip: '#FFF2E8', throat: '#871E3F', vein: 'rgba(255,240,232,0.45)', stamen: 'rgba(194,136,52,0.75)', anther: '#E8B356' },
+              ],
+              buds: [
+                { calyx: '#6A2E3F', light: '#F8B9CE', deep: '#BA3A62' },
+                { calyx: '#5B2535', light: '#F39DB9', deep: '#992248' },
+              ],
+            },
       };
     }
 
     function rebuildSprites() {
-      const cfg = getThemeConfig();
-      sprites = cfg.blossomPalettes.map(createBlossomSprite);
+      sprites = createSakuraSprites(getThemeConfig().paletteSet);
     }
 
     function setStage(nextStage) {
@@ -462,134 +577,366 @@
       }
     }
 
+    /* ----------------------------------------------------------------------
+       Organic Recursive Botanical Sakura Tree Skeleton + Branch-Anchored Clusters
+       ---------------------------------------------------------------------- */
     function buildGeometry() {
-      const baseX = width * 0.5;
-      const baseY = height * 0.82;
-      const scale = Math.min(width / 520, height / 520);
+      const rng = createRng(20102026);
+      const rRand = function (a, b) { return a + rng() * (b - a); };
 
-      function pt(dx, dy) {
-        return { x: baseX + dx * scale, y: baseY + dy * scale };
+      const baseX = width * 0.48;
+      const baseY = height * 0.85;
+      const scale = Math.min(width / 540, height / 530);
+
+      branches = [];
+      backClouds = [];
+      backBlossoms = [];
+      midBlossoms = [];
+      frontBlossoms = [];
+
+      function addBranch(p0, p1, p2, r0, r1, depth, t0, t1) {
+        const lenticels = [];
+        if (depth <= 1) {
+          const count = depth === 0 ? 11 : 5;
+          for (let i = 0; i < count; i++) {
+            lenticels.push({
+              t: rRand(0.14, 0.88),
+              offset: rRand(-0.35, 0.35),
+              len: rRand(0.32, 0.58),
+            });
+          }
+        }
+        const b = { p0: p0, p1: p1, p2: p2, r0: r0, r1: r1, depth: depth, t0: t0, t1: t1, lenticels: lenticels };
+        branches.push(b);
+        return b;
       }
 
-      branches = [
-        // Sculpted main trunk with gentle calligraphic S-curve
-        { p0: pt(2, 0), p1: pt(24, -135), p2: pt(-8, -252), r0: 15.5 * scale, r1: 4.4 * scale, t0: 0.0, t1: 0.5 },
-        // Root flare left & right
-        { p0: pt(-2, 0), p1: pt(-14, -4), p2: pt(-26, 2), r0: 7.5 * scale, r1: 1.8 * scale, t0: 0.0, t1: 0.2 },
-        { p0: pt(6, 0), p1: pt(18, -3), p2: pt(30, 2), r0: 7.0 * scale, r1: 1.8 * scale, t0: 0.0, t1: 0.2 },
-        // Primary Left Bough
-        { p0: pt(5, -118), p1: pt(-76, -172), p2: pt(-168, -196), r0: 8.6 * scale, r1: 1.9 * scale, t0: 0.22, t1: 0.7 },
-        // Primary Right Bough
-        { p0: pt(8, -142), p1: pt(86, -196), p2: pt(172, -210), r0: 8.2 * scale, r1: 1.8 * scale, t0: 0.26, t1: 0.74 },
-        // Upper Left Crown Limb
-        { p0: pt(-2, -186), p1: pt(-86, -264), p2: pt(-146, -314), r0: 6.4 * scale, r1: 1.4 * scale, t0: 0.38, t1: 0.84 },
-        // Upper Right Crown Limb
-        { p0: pt(0, -200), p1: pt(76, -280), p2: pt(138, -326), r0: 6.2 * scale, r1: 1.4 * scale, t0: 0.42, t1: 0.87 },
-        // Central Crown Spire
-        { p0: pt(-5, -238), p1: pt(-16, -312), p2: pt(10, -358), r0: 4.8 * scale, r1: 1.2 * scale, t0: 0.48, t1: 0.92 },
-        // Graceful Sub-twigs
-        { p0: pt(-92, -172), p1: pt(-130, -226), p2: pt(-176, -252), r0: 3.4 * scale, r1: 1.0 * scale, t0: 0.56, t1: 0.95 },
-        { p0: pt(-68, -162), p1: pt(-112, -148), p2: pt(-154, -152), r0: 3.0 * scale, r1: 0.9 * scale, t0: 0.6, t1: 0.97 },
-        { p0: pt(92, -192), p1: pt(136, -244), p2: pt(180, -262), r0: 3.4 * scale, r1: 1.0 * scale, t0: 0.58, t1: 0.96 },
-        { p0: pt(78, -182), p1: pt(126, -166), p2: pt(160, -168), r0: 2.9 * scale, r1: 0.9 * scale, t0: 0.62, t1: 0.98 },
-        { p0: pt(-76, -268), p1: pt(-62, -322), p2: pt(-84, -360), r0: 2.8 * scale, r1: 0.9 * scale, t0: 0.66, t1: 1.0 },
-        { p0: pt(68, -278), p1: pt(66, -330), p2: pt(88, -366), r0: 2.8 * scale, r1: 0.9 * scale, t0: 0.68, t1: 1.0 },
-      ];
+      /* Recursive organic twig builder branching from a parent limb */
+      function spawnSubBranches(startPt, baseAngle, length, radius, depth, tStart) {
+        if (depth > 3 || length < 16 * scale) return;
 
-      // Lush, sculpted heart-canopy crown of 460+ painterly blossoms
-      const canopyX = baseX;
-      const canopyY = baseY - 262 * scale;
-      const canopyR = 192 * scale;
-      const targetCount = width < 440 ? 310 : 480;
-      blossoms = [];
+        // Slight natural upward lift for inner boughs, graceful weeping droop for outer twigs
+        const curveBias = depth === 3 ? rRand(0.16, 0.36) : rRand(-0.18, 0.14);
+        const endX = startPt.x + Math.cos(baseAngle) * length;
+        const endY = startPt.y + Math.sin(baseAngle) * length;
+        const midX = (startPt.x + endX) * 0.5 + Math.cos(baseAngle - Math.PI / 2) * length * curveBias;
+        const midY = (startPt.y + endY) * 0.5 + Math.sin(baseAngle - Math.PI / 2) * length * curveBias;
 
-      let attempts = 0;
-      while (blossoms.length < targetCount && attempts < targetCount * 14) {
-        attempts++;
-        const nx = rand(-1.22, 1.22);
-        const ny = rand(-1.16, 1.08);
-        const heartEq = nx * nx + Math.pow(ny * 1.12 - Math.sqrt(Math.abs(nx)) * 0.43, 2);
-        if (heartEq < 0.99) {
-          const x = canopyX + nx * canopyR;
-          const y = canopyY - ny * canopyR * 0.84;
-          const distCenter = Math.hypot(nx, ny);
-          blossoms.push({
-            x: x,
-            y: y,
-            size: rand(14, 28) * scale,
-            rotation: rand(0, Math.PI * 2),
-            spriteIdx: Math.floor(Math.random() * 5),
-            alpha: rand(0.76, 0.98),
-            delay: clamp01(distCenter * 0.56 + rand(0, 0.44)),
-            swayPhase: rand(0, Math.PI * 2),
-            swayAmp: rand(1.4, 3.2) * scale,
-          });
+        // Clamp within comfortable canvas margins
+        const p2 = {
+          x: Math.max(width * 0.08, Math.min(width * 0.92, endX)),
+          y: Math.max(height * 0.09, Math.min(baseY - 56 * scale, endY)),
+        };
+        const p1 = { x: midX, y: midY };
+
+        const r1 = radius * (depth === 3 ? 0.34 : 0.56);
+        const tEnd = Math.min(1, tStart + (depth === 2 ? 0.24 : 0.18));
+        const br = addBranch(startPt, p1, p2, radius, r1, depth, tStart, tEnd);
+
+        // Anchor lush full-bloom (Mankai) blossom clusters along upper boughs & all outer limbs/twigs
+        if (depth >= 1) {
+          populateBranchBlossoms(br, scale, rng);
+        }
+
+        if (depth < 3) {
+          const childCount = depth === 1 ? 3 : 2;
+          for (let i = 0; i < childCount; i++) {
+            const attachT = childCount === 3 ? (0.46 + i * 0.24) : (0.58 + i * 0.34);
+            const origin = quadPoint(br.p0, br.p1, br.p2, Math.min(0.96, attachT));
+            const spread = (i % 2 === 0 ? -1 : 1) * rRand(0.32, 0.62) + (depth === 2 ? 0.08 : 0);
+            const childAngle = baseAngle + spread;
+            const childLen = length * rRand(0.56, 0.74);
+            const childRad = lerp(radius, r1, attachT) * 0.72;
+            spawnSubBranches(origin, childAngle, childLen, childRad, depth + 1, lerp(tStart, tEnd, attachT));
+          }
         }
       }
 
-      blossoms.sort(function (a, b) { return a.size - b.size; });
+      function populateBranchBlossoms(br, sc, randFn) {
+        const rr = function (a, b) { return a + randFn() * (b - a); };
+        const isPrimary = br.depth === 1;
+        const isTwig = br.depth === 3;
+        const clusterNodes = isPrimary
+          ? [0.68, 0.94]
+          : isTwig
+            ? [0.28, 0.56, 0.82, 1.0]
+            : [0.35, 0.65, 0.92];
 
-      // Gentle orbiting golden fireflies inside the sakura showcase
-      treeFireflies = Array.from({ length: 18 }, function () {
+        clusterNodes.forEach(function (tNode) {
+          const pt = quadPoint(br.p0, br.p1, br.p2, tNode);
+          const distTop = clamp01(1 - (pt.y - height * 0.08) / (height * 0.62));
+          const bloomDelay = clamp01((1 - distTop) * 0.3 + br.t0 * 0.44 + rr(0, 0.24));
+
+          // 1. Soft painterly blossom cloud puffs (lush Mankai canopy volume)
+          const cloudCount = isPrimary ? 1 : 2;
+          for (let c = 0; c < cloudCount; c++) {
+            backClouds.push({
+              x: pt.x + rr(-24, 24) * sc,
+              y: pt.y + rr(-20, 14) * sc,
+              size: rr(isTwig ? 66 : 82, isTwig ? 104 : 126) * sc,
+              cloudIdx: Math.floor(randFn() * 3),
+              alpha: rr(0.56, 0.84),
+              delay: bloomDelay * 0.84,
+              swayPhase: rr(0, Math.PI * 2),
+              swayAmp: rr(1.2, 2.8) * sc,
+            });
+          }
+
+          // 2. Abundant layered sakura blossoms & rosebuds clinging to limbs
+          const flowerCount = isPrimary
+            ? Math.floor(rr(9, 14))
+            : isTwig
+              ? Math.floor(rr(10, 16))
+              : Math.floor(rr(12, 18));
+          const spreadR = isPrimary ? 44 : isTwig ? 38 : 48;
+
+          for (let f = 0; f < flowerCount; f++) {
+            const ang = rr(0, Math.PI * 2);
+            const dist = Math.pow(randFn(), 0.64) * spreadR * sc;
+            const fx = pt.x + Math.cos(ang) * dist;
+            const fy = pt.y + Math.sin(ang) * dist * 0.8;
+            const layerRoll = randFn();
+
+            // Upper/outer blossoms catch brighter moon/sunlight
+            const isLit = fy < pt.y + 6 * sc || distTop > 0.52;
+            const spriteIdx = layerRoll < 0.26
+              ? 0
+              : isLit
+                ? (randFn() < 0.55 ? 2 : 1)
+                : (randFn() < 0.52 ? 1 : 3);
+
+            const isBud = isTwig && f >= flowerCount - 2 && randFn() < 0.55;
+            const item = {
+              x: fx,
+              y: fy,
+              size: isBud ? rr(12, 18) * sc : rr(13.5, 26.5) * sc,
+              rotation: rr(0, Math.PI * 2),
+              spriteIdx: spriteIdx,
+              kind: isBud ? 'bud' : (randFn() < 0.42 ? 'angled' : 'front'),
+              alpha: layerRoll < 0.28 ? rr(0.7, 0.88) : rr(0.86, 1),
+              delay: clamp01(bloomDelay + rr(0, 0.22)),
+              swayPhase: rr(0, Math.PI * 2),
+              swayAmp: rr(1.4, 3.6) * sc,
+            };
+
+            if (layerRoll < 0.26) backBlossoms.push(item);
+            else if (layerRoll < 0.62) midBlossoms.push(item);
+            else frontBlossoms.push(item);
+          }
+        });
+      }
+
+      /* 1. Sculpted Gnarled Trunk with Natural Lean & Root Flares */
+      const rootBase = { x: baseX, y: baseY };
+      const trunkCtrl = { x: baseX + 26 * scale, y: baseY - 108 * scale };
+      const trunkCrown = { x: baseX - 10 * scale, y: baseY - 208 * scale };
+
+      // Exposed organic surface roots gripping the mossy earth
+      addBranch(
+        { x: baseX - 4 * scale, y: baseY - 14 * scale },
+        { x: baseX - 24 * scale, y: baseY - 3 * scale },
+        { x: baseX - 48 * scale, y: baseY + 6 * scale },
+        9.5 * scale, 1.8 * scale, 0, 0.0, 0.22
+      );
+      addBranch(
+        { x: baseX + 6 * scale, y: baseY - 16 * scale },
+        { x: baseX + 28 * scale, y: baseY - 4 * scale },
+        { x: baseX + 52 * scale, y: baseY + 5 * scale },
+        8.5 * scale, 1.6 * scale, 0, 0.0, 0.22
+      );
+      addBranch(
+        { x: baseX + 1 * scale, y: baseY - 10 * scale },
+        { x: baseX - 6 * scale, y: baseY + 1 * scale },
+        { x: baseX - 18 * scale, y: baseY + 8 * scale },
+        6.2 * scale, 1.4 * scale, 0, 0.0, 0.18
+      );
+
+      // Primary Trunk
+      const trunk = addBranch(rootBase, trunkCtrl, trunkCrown, 18.5 * scale, 8.8 * scale, 0, 0.0, 0.44);
+
+      /* 2. Five Art-Directed Sweeping Primary Boughs (Authentic Japanese Sakura Form) */
+      const boughSpecs = [
+        // Wide sweeping left bough (graceful arching sakura arm)
+        { attachT: 0.62, angle: -2.42, len: 134 * scale, rad: 8.6 * scale, t0: 0.26 },
+        // Sweeping right bough reaching outward
+        { attachT: 0.72, angle: -0.66, len: 142 * scale, rad: 8.4 * scale, t0: 0.30 },
+        // Upper-left crown bough
+        { attachT: 0.88, angle: -1.96, len: 118 * scale, rad: 7.4 * scale, t0: 0.36 },
+        // Upper-right high crown bough (gives natural organic asymmetry!)
+        { attachT: 0.94, angle: -1.16, len: 126 * scale, rad: 7.2 * scale, t0: 0.38 },
+        // Lower dramatic side branch reaching gently rightward
+        { attachT: 0.50, angle: -0.34, len: 102 * scale, rad: 5.6 * scale, t0: 0.34 },
+      ];
+
+      boughSpecs.forEach(function (spec) {
+        const origin = quadPoint(trunk.p0, trunk.p1, trunk.p2, spec.attachT);
+        spawnSubBranches(origin, spec.angle, spec.len, spec.rad, 1, spec.t0);
+      });
+
+      /* 3. Scattered Fallen Petals Resting Naturally on the Ground Mound */
+      groundPetals = Array.from({ length: 56 }, function () {
+        const gx = baseX + rRand(-195, 205) * scale;
+        const gy = baseY + rRand(-4, 24) * scale;
         return {
-          x: rand(width * 0.1, width * 0.9),
-          y: rand(height * 0.08, baseY - 12),
-          r: rand(1.2, 2.5),
-          phase: rand(0, Math.PI * 2),
-          speed: rand(0.6, 1.4),
-          ampX: rand(10, 28),
-          ampY: rand(8, 22),
+          x: gx,
+          y: gy,
+          size: rRand(3.2, 6.2) * scale,
+          rot: rRand(0, Math.PI * 2),
+          colorIdx: Math.floor(rng() * 4),
+          alpha: rRand(0.35, 0.78),
+        };
+      });
+
+      /* 4. Soft Orbiting Golden Fireflies */
+      treeFireflies = Array.from({ length: 16 }, function () {
+        return {
+          x: rRand(width * 0.08, width * 0.92),
+          y: rRand(height * 0.1, baseY - 14),
+          r: rRand(1.1, 2.3),
+          phase: rRand(0, Math.PI * 2),
+          speed: rRand(0.55, 1.3),
+          ampX: rRand(10, 26),
+          ampY: rRand(8, 20),
         };
       });
     }
 
-    function drawBranchSegment(b, progress, cfg) {
+    /* Seamless Tapered Organic Wood Polygon Renderer (Zero Rings / Seams) */
+    function drawBranch(b, progress, cfg) {
       if (progress <= 0) return;
-      const steps = 42;
-      const maxStep = Math.floor(steps * progress);
-      if (maxStep < 1) return;
+      const steps = b.depth === 0 ? 36 : b.depth === 1 ? 26 : 18;
+      const maxStep = Math.max(2, Math.floor(steps * progress));
 
-      let prevX = b.p0.x;
-      let prevY = b.p0.y;
+      const leftPts = [];
+      const rightPts = [];
+      const coreLeft = [];
+      const coreRight = [];
+      const rimPts = [];
+
+      for (let i = 0; i <= maxStep; i++) {
+        const t = (i / steps);
+        const pt = quadPoint(b.p0, b.p1, b.p2, t);
+        const ptNext = quadPoint(b.p0, b.p1, b.p2, Math.min(1, t + 0.02));
+        const ptPrev = quadPoint(b.p0, b.p1, b.p2, Math.max(0, t - 0.02));
+        const dx = ptNext.x - ptPrev.x;
+        const dy = ptNext.y - ptPrev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const r = Math.max(0.65, lerp(b.r0, b.r1, Math.pow(t, 0.85)));
+
+        leftPts.push({ x: pt.x + nx * r, y: pt.y + ny * r });
+        rightPts.push({ x: pt.x - nx * r, y: pt.y - ny * r });
+
+        coreLeft.push({ x: pt.x + nx * (r * 0.72), y: pt.y + ny * (r * 0.72) });
+        coreRight.push({ x: pt.x - nx * (r * 0.32), y: pt.y - ny * (r * 0.32) });
+
+        rimPts.push({ x: pt.x + nx * (r * 0.62), y: pt.y + ny * (r * 0.62), r: r });
+      }
 
       ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
 
-      const barkGrad = ctx.createLinearGradient(b.p0.x, b.p0.y, b.p2.x, b.p2.y);
-      barkGrad.addColorStop(0, cfg.barkDark);
-      barkGrad.addColorStop(0.55, cfg.barkMid);
-      barkGrad.addColorStop(1, cfg.barkHighlight);
+      // 1. Continuous tapered outer wood silhouette
+      ctx.beginPath();
+      ctx.moveTo(leftPts[0].x, leftPts[0].y);
+      for (let i = 1; i < leftPts.length; i++) ctx.lineTo(leftPts[i].x, leftPts[i].y);
+      for (let i = rightPts.length - 1; i >= 0; i--) ctx.lineTo(rightPts[i].x, rightPts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = b.depth >= 2 ? cfg.barkBase : cfg.barkShadow;
+      ctx.fill();
 
-      for (let i = 1; i <= maxStep; i++) {
-        const t = i / steps;
-        const inv = 1 - t;
-        const x = inv * inv * b.p0.x + 2 * inv * t * b.p1.x + t * t * b.p2.x;
-        const y = inv * inv * b.p0.y + 2 * inv * t * b.p1.y + t * t * b.p2.y;
-        const r = lerp(b.r0, b.r1, t);
-
+      // 2. Smooth warm wood volume shading on lit side
+      if (b.r0 > 2.2) {
         ctx.beginPath();
-        ctx.moveTo(prevX, prevY);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = barkGrad;
-        ctx.lineWidth = Math.max(1.4, r * 2);
-        ctx.stroke();
+        ctx.moveTo(coreLeft[0].x, coreLeft[0].y);
+        for (let i = 1; i < coreLeft.length; i++) ctx.lineTo(coreLeft[i].x, coreLeft[i].y);
+        for (let i = coreRight.length - 1; i >= 0; i--) ctx.lineTo(coreRight[i].x, coreRight[i].y);
+        ctx.closePath();
+        ctx.fillStyle = cfg.barkMid;
+        ctx.globalAlpha = 0.78;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
 
-        if (r > 3.2) {
+      // 3. Soft continuous moonlit rim highlight along trunk & primary boughs
+      if (b.depth <= 1 && rimPts.length > 2) {
+        ctx.beginPath();
+        ctx.moveTo(rimPts[0].x, rimPts[0].y);
+        for (let i = 1; i < rimPts.length; i++) ctx.lineTo(rimPts[i].x, rimPts[i].y);
+        ctx.strokeStyle = cfg.barkRim;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = Math.max(1, b.r1 * 0.34);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // 4. Subtle cherry-bark horizontal lenticels (main trunk only, whisper-soft)
+      if (b.depth === 0 && b.lenticels && b.lenticels.length && progress > 0.25) {
+        ctx.strokeStyle = cfg.lenticel;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
+        for (let l = 0; l < b.lenticels.length; l++) {
+          const mark = b.lenticels[l];
+          if (mark.t > progress) continue;
+          const pt = quadPoint(b.p0, b.p1, b.p2, mark.t);
+          const ptNext = quadPoint(b.p0, b.p1, b.p2, Math.min(1, mark.t + 0.03));
+          const ang = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) + Math.PI / 2;
+          const rad = lerp(b.r0, b.r1, mark.t);
+          const halfLen = rad * mark.len * 0.75;
+          const cx = pt.x + Math.cos(ang) * rad * mark.offset;
+          const cy = pt.y + Math.sin(ang) * rad * mark.offset;
           ctx.beginPath();
-          ctx.moveTo(prevX - r * 0.28, prevY);
-          ctx.lineTo(x - r * 0.28, y);
-          ctx.strokeStyle = cfg.barkHighlight;
-          ctx.globalAlpha = 0.22;
-          ctx.lineWidth = Math.max(1, r * 0.45);
+          ctx.moveTo(cx - Math.cos(ang) * halfLen, cy - Math.sin(ang) * halfLen);
+          ctx.lineTo(cx + Math.cos(ang) * halfLen, cy + Math.sin(ang) * halfLen);
           ctx.stroke();
-          ctx.globalAlpha = 1;
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    }
+
+    function drawBlossomList(list, bloomNorm, swayTime) {
+      if (!sprites) return;
+      for (let i = 0; i < list.length; i++) {
+        const bl = list[i];
+        const localP = clamp01((bloomNorm - bl.delay * 0.72) / 0.28);
+        if (localP <= 0) continue;
+
+        const s = easeOutBack(localP);
+        let swayX = reducedMotion.matches ? 0 : Math.sin(swayTime + bl.swayPhase) * bl.swayAmp;
+        let swayY = reducedMotion.matches ? 0 : Math.cos(swayTime * 0.8 + bl.swayPhase) * (bl.swayAmp * 0.45);
+
+        if (pointer.active && !reducedMotion.matches) {
+          const dx = bl.x - pointer.x;
+          const dy = bl.y - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 8400 && d2 > 1) {
+            const dist = Math.sqrt(d2);
+            const force = (1 - dist / 92) * 11;
+            swayX += (dx / dist) * force;
+            swayY += (dy / dist) * force;
+          }
         }
 
-        prevX = x;
-        prevY = y;
+        const pool = bl.kind === 'bud'
+          ? sprites.bud
+          : bl.kind === 'angled'
+            ? sprites.angled
+            : sprites.front;
+        const img = pool[bl.spriteIdx % pool.length];
+        if (!img) continue;
+
+        const drawSize = bl.size * s;
+        ctx.save();
+        ctx.globalAlpha = bl.alpha * Math.min(1, localP * 1.35);
+        ctx.translate(bl.x + swayX, bl.y + swayY);
+        ctx.rotate(bl.rotation + swayX * 0.025);
+        ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     function spawnBurst(originX, originY, count) {
@@ -603,8 +950,8 @@
           y: originY + rand(-20, 20),
           vx: Math.cos(angle) * speed * 0.72 + rand(-14, 28),
           vy: Math.sin(angle) * speed * 0.5 - rand(12, 34),
-          gravity: rand(22, 48),
-          size: rand(5, 9.5),
+          gravity: rand(22, 46),
+          size: rand(4.5, 8.8),
           rot: rand(0, Math.PI * 2),
           vrot: rand(-2.8, 2.8),
           tilt: rand(0, Math.PI * 2),
@@ -616,8 +963,8 @@
         });
       }
 
-      ripples.push({ x: originX, y: originY, r: 8, maxR: 88, alpha: 0.75 });
-      ripples.push({ x: originX, y: originY, r: 2, maxR: 54, alpha: 0.55 });
+      ripples.push({ x: originX, y: originY, r: 8, maxR: 84, alpha: 0.72 });
+      ripples.push({ x: originX, y: originY, r: 2, maxR: 50, alpha: 0.5 });
 
       for (let s = 0; s < 14; s++) {
         const a = rand(0, Math.PI * 2);
@@ -627,7 +974,7 @@
           y: originY,
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp,
-          size: rand(1.6, 3.4),
+          size: rand(1.5, 3.2),
           alpha: 1,
           life: 0,
           maxLife: rand(0.65, 1.25),
@@ -636,16 +983,17 @@
     }
 
     function spawnCanopyDriftPetal() {
-      if (!blossoms.length) return;
-      const b = blossoms[Math.floor(Math.random() * blossoms.length)];
+      const pool = frontBlossoms.length ? frontBlossoms : midBlossoms;
+      if (!pool.length) return;
+      const b = pool[Math.floor(Math.random() * pool.length)];
       const cfg = getThemeConfig();
       driftingPetals.push({
         x: b.x,
         y: b.y,
-        vx: rand(-22, 36),
-        vy: rand(14, 30),
-        gravity: rand(5, 14),
-        size: rand(4.5, 8.2),
+        vx: rand(-18, 38),
+        vy: rand(14, 28),
+        gravity: rand(5, 13),
+        size: rand(4.2, 7.6),
         rot: rand(0, Math.PI * 2),
         vrot: rand(-1.8, 1.8),
         tilt: rand(0, Math.PI * 2),
@@ -687,63 +1035,85 @@
       });
     }
 
-    const T_SEED = 0.95;
-    const T_GROW = 1.65;
-    const T_BLOOM = 2.0;
+    const T_SEED = 0.9;
+    const T_GROW = 1.75;
+    const T_BLOOM = 2.05;
 
     function renderFrame(timeSec, dt) {
       const cfg = getThemeConfig();
-      const baseX = width * 0.5;
-      const baseY = height * 0.82;
-      const scale = Math.min(width / 520, height / 520);
+      const baseX = width * 0.48;
+      const baseY = height * 0.85;
+      const scale = Math.min(width / 540, height / 530);
 
       ctx.clearRect(0, 0, width, height);
 
-      /* 1. Atmospheric Moonlight / Sunbeam Halo Behind Canopy */
-      const auraAlpha = clamp01((timeSec - 0.4) / 2.2);
+      /* 1. Soft Moon Disk & Atmospheric Glow behind the Sakura Crown */
+      const auraAlpha = clamp01((timeSec - 0.35) / 2.0);
       if (auraAlpha > 0) {
-        const pulse = reducedMotion.matches ? 1 : 1 + Math.sin(timeSec * 1.1) * 0.045;
-        const haloY = baseY - 248 * scale;
-        const haloR = 235 * scale * pulse;
+        const moonX = baseX - 52 * scale;
+        const moonY = baseY - 295 * scale;
+        const pulse = reducedMotion.matches ? 1 : 1 + Math.sin(timeSec * 0.9) * 0.03;
+
         ctx.save();
         ctx.globalAlpha = auraAlpha;
-        const grad = ctx.createRadialGradient(baseX, haloY, 12, baseX, haloY, haloR);
-        grad.addColorStop(0, cfg.moonCore);
-        grad.addColorStop(0.48, cfg.moonMid);
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
+        const halo = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 240 * scale * pulse);
+        halo.addColorStop(0, cfg.moonHalo1);
+        halo.addColorStop(0.5, cfg.moonHalo2);
+        halo.addColorStop(1, 'transparent');
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(baseX, haloY, haloR, 0, Math.PI * 2);
+        ctx.arc(moonX, moonY, 240 * scale * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle luminous full moon behind the upper-left boughs
+        const moonGrad = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 54 * scale);
+        moonGrad.addColorStop(0, cfg.moonDisk);
+        moonGrad.addColorStop(0.75, cfg.moonHalo1);
+        moonGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = moonGrad;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 54 * scale, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      /* 2. Mirror Reflection Pool & Gilded Horizon Line */
-      const groundProg = clamp01((timeSec - T_SEED * 0.6) / 0.8);
+      /* 2. Ground Mossy Hillock, Gilded Horizon & Mirror Reflection */
+      const groundProg = clamp01((timeSec - T_SEED * 0.55) / 0.85);
       if (groundProg > 0) {
         const easeG = easeOutCubic(groundProg);
-        const halfW = width * 0.4 * easeG;
+        const halfW = width * 0.42 * easeG;
 
-        // Soft rose canopy reflection on dark mirror/water surface below horizon
+        // Soft mossy mound supporting the tree roots
+        ctx.save();
+        ctx.globalAlpha = easeG * 0.88;
+        const moundGrad = ctx.createRadialGradient(baseX, baseY + 6 * scale, 8, baseX, baseY + 12 * scale, 150 * scale);
+        moundGrad.addColorStop(0, cfg.moundTop);
+        moundGrad.addColorStop(1, cfg.moundEdge);
+        ctx.fillStyle = moundGrad;
+        ctx.beginPath();
+        ctx.ellipse(baseX, baseY + 10 * scale, 152 * scale, 26 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle reflection beneath horizon once tree blooms
         const bloomRefAlpha = clamp01((timeSec - (T_SEED + T_GROW * 0.7)) / 2.0);
         if (bloomRefAlpha > 0) {
           ctx.save();
           ctx.globalAlpha = bloomRefAlpha;
-          const refGrad = ctx.createRadialGradient(baseX, baseY + 26 * scale, 8, baseX, baseY + 40 * scale, 165 * scale);
+          const refGrad = ctx.createRadialGradient(baseX, baseY + 24 * scale, 8, baseX, baseY + 34 * scale, 175 * scale);
           refGrad.addColorStop(0, cfg.reflectionColor);
           refGrad.addColorStop(1, 'transparent');
           ctx.fillStyle = refGrad;
           ctx.beginPath();
-          ctx.ellipse(baseX, baseY + 34 * scale, 168 * scale, 48 * scale, 0, 0, Math.PI * 2);
+          ctx.ellipse(baseX, baseY + 28 * scale, 178 * scale, 36 * scale, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Shimmering horizontal reflection ripples
           ctx.strokeStyle = cfg.horizon;
           ctx.lineWidth = 1;
           for (let r = 0; r < 3; r++) {
-            const ry = baseY + (14 + r * 14) * scale;
-            const rw = (90 - r * 24 + (reducedMotion.matches ? 0 : Math.sin(timeSec * 1.4 + r) * 8)) * scale;
-            ctx.globalAlpha = bloomRefAlpha * (0.34 - r * 0.09);
+            const ry = baseY + (15 + r * 12) * scale;
+            const rw = (96 - r * 26 + (reducedMotion.matches ? 0 : Math.sin(timeSec * 1.3 + r) * 8)) * scale;
+            ctx.globalAlpha = bloomRefAlpha * (0.3 - r * 0.08);
             ctx.beginPath();
             ctx.moveTo(baseX - rw, ry);
             ctx.lineTo(baseX + rw, ry);
@@ -754,17 +1124,17 @@
 
         // Gilded Horizon Line
         ctx.save();
-        const lineGrad = ctx.createLinearGradient(baseX - halfW, baseY, baseX + halfW, baseY);
+        const lineGrad = ctx.createLinearGradient(baseX - halfW, baseY + 6 * scale, baseX + halfW, baseY + 6 * scale);
         lineGrad.addColorStop(0, 'transparent');
-        lineGrad.addColorStop(0.25, cfg.horizon);
+        lineGrad.addColorStop(0.22, cfg.horizon);
         lineGrad.addColorStop(0.5, '#F7E1B5');
-        lineGrad.addColorStop(0.75, cfg.horizon);
+        lineGrad.addColorStop(0.78, cfg.horizon);
         lineGrad.addColorStop(1, 'transparent');
         ctx.strokeStyle = lineGrad;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(baseX - halfW, baseY);
-        ctx.lineTo(baseX + halfW, baseY);
+        ctx.moveTo(baseX - halfW, baseY + 6 * scale);
+        ctx.lineTo(baseX + halfW, baseY + 6 * scale);
         ctx.stroke();
         ctx.restore();
       }
@@ -773,8 +1143,8 @@
       if (timeSec < T_SEED) {
         setStage('seed');
         const p = easeOutCubic(clamp01(timeSec / T_SEED));
-        const seedY = lerp(height * 0.28, baseY - 6, p);
-        const seedScale = lerp(1.4, 0.52, p);
+        const seedY = lerp(height * 0.26, baseY - 6, p);
+        const seedScale = lerp(1.35, 0.5, p);
 
         ctx.save();
         const glow = ctx.createRadialGradient(baseX, seedY, 2, baseX, seedY, 44 * seedScale);
@@ -786,77 +1156,97 @@
         ctx.arc(baseX, seedY, 44 * seedScale, 0, Math.PI * 2);
         ctx.fill();
 
-        if (sprites[1]) {
-          const s = 38 * seedScale;
+        if (sprites && sprites.front[1]) {
+          const s = 36 * seedScale;
           ctx.translate(baseX, seedY);
           ctx.rotate(timeSec * 1.8);
-          ctx.drawImage(sprites[1], -s / 2, -s / 2, s, s);
+          ctx.drawImage(sprites.front[1], -s / 2, -s / 2, s, s);
         }
         ctx.restore();
       }
 
-      /* 4. Organic Trunk & Limbs */
+      /* Compute Grow & Bloom Phase Progress */
       const growElapsed = timeSec - T_SEED;
-      if (growElapsed >= 0) {
-        const growNorm = clamp01(growElapsed / T_GROW);
-        if (growNorm < 1) setStage('grow');
+      const growNorm = growElapsed >= 0 ? clamp01(growElapsed / T_GROW) : 0;
+      const bloomElapsed = timeSec - (T_SEED + T_GROW * 0.56);
+      const bloomNorm = bloomElapsed >= 0 ? clamp01(bloomElapsed / T_BLOOM) : 0;
 
-        for (let i = 0; i < branches.length; i++) {
-          const b = branches[i];
-          const localP = clamp01((growNorm - b.t0) / (b.t1 - b.t0));
-          if (localP > 0) {
-            drawBranchSegment(b, easeOutCubic(localP), cfg);
-          }
-        }
-      }
+      if (growElapsed >= 0 && growNorm < 1) setStage('grow');
+      else if (bloomElapsed >= 0 && bloomNorm < 1) setStage('bloom');
+      else if (bloomNorm >= 1) setStage('drift');
 
-      /* 5. Painterly Sakura Crown Blossoms (with subtle pointer breeze push) */
-      const bloomElapsed = timeSec - (T_SEED + T_GROW * 0.6);
-      if (bloomElapsed >= 0) {
-        const bloomNorm = clamp01(bloomElapsed / T_BLOOM);
-        if (bloomNorm < 1) setStage('bloom');
-        else setStage('drift');
+      const swayTime = reducedMotion.matches ? 0 : timeSec * 1.25;
 
-        const swayTime = reducedMotion.matches ? 0 : timeSec * 1.3;
-        for (let i = 0; i < blossoms.length; i++) {
-          const bl = blossoms[i];
-          const localP = clamp01((bloomNorm - bl.delay * 0.72) / 0.28);
-          if (localP <= 0) continue;
-
-          const s = easeOutBack(localP);
-          let swayX = reducedMotion.matches ? 0 : Math.sin(swayTime + bl.swayPhase) * bl.swayAmp;
-          let swayY = reducedMotion.matches ? 0 : Math.cos(swayTime * 0.8 + bl.swayPhase) * (bl.swayAmp * 0.45);
-
-          if (pointer.active && !reducedMotion.matches) {
-            const dx = bl.x - pointer.x;
-            const dy = bl.y - pointer.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < 8100 && d2 > 1) {
-              const force = (1 - Math.sqrt(d2) / 90) * 10;
-              swayX += (dx / Math.sqrt(d2)) * force;
-              swayY += (dy / Math.sqrt(d2)) * force;
-            }
-          }
-
-          const sprite = sprites[bl.spriteIdx % sprites.length];
-          if (!sprite) continue;
-          const drawSize = bl.size * s;
+      /* 4. Layer A — Soft Background Blossom Clouds & Deep Shadow Blooms (BEHIND branches!) */
+      if (bloomNorm > 0 && sprites) {
+        for (let i = 0; i < backClouds.length; i++) {
+          const cl = backClouds[i];
+          const lp = clamp01((bloomNorm - cl.delay * 0.65) / 0.35);
+          if (lp <= 0) continue;
+          const s = easeOutCubic(lp);
+          const sx = reducedMotion.matches ? 0 : Math.sin(swayTime * 0.8 + cl.swayPhase) * cl.swayAmp;
+          const img = sprites.cloud[cl.cloudIdx % sprites.cloud.length];
+          const sz = cl.size * s;
           ctx.save();
-          ctx.globalAlpha = bl.alpha * Math.min(1, localP * 1.35);
-          ctx.translate(bl.x + swayX, bl.y + swayY);
-          ctx.rotate(bl.rotation + swayX * 0.025);
-          ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+          ctx.globalAlpha = cl.alpha * lp;
+          ctx.drawImage(img, cl.x + sx - sz / 2, cl.y - sz / 2, sz, sz);
           ctx.restore();
         }
+        drawBlossomList(backBlossoms, bloomNorm, swayTime);
       }
 
-      /* 6. Orbiting Golden Fireflies around the Sakura Tree */
+      /* 5. Layer B — Trunk & Primary Boughs (depth 0 & 1) */
+      if (growNorm > 0) {
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          if (b.depth > 1) continue;
+          const localP = clamp01((growNorm - b.t0) / Math.max(0.05, b.t1 - b.t0));
+          if (localP > 0) drawBranch(b, easeOutCubic(localP), cfg);
+        }
+      }
+
+      /* 6. Layer C — Mid-Depth Sakura Blossoms interwoven between boughs & twigs */
+      if (bloomNorm > 0) {
+        drawBlossomList(midBlossoms, bloomNorm, swayTime);
+      }
+
+      /* 7. Layer D — Fine Outer Branches & Drooping Twigs (depth 2 & 3) */
+      if (growNorm > 0) {
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          if (b.depth < 2) continue;
+          const localP = clamp01((growNorm - b.t0) / Math.max(0.05, b.t1 - b.t0));
+          if (localP > 0) drawBranch(b, easeOutCubic(localP), cfg);
+        }
+      }
+
+      /* 8. Layer E — Foreground Moonlit Blossoms & Rosebuds (IN FRONT of twigs!) */
+      if (bloomNorm > 0) {
+        drawBlossomList(frontBlossoms, bloomNorm, swayTime);
+
+        // Resting fallen petals on the ground mound
+        for (let i = 0; i < groundPetals.length; i++) {
+          const gp = groundPetals[i];
+          drawSinglePetal(
+            ctx,
+            gp.x,
+            gp.y,
+            gp.size,
+            gp.rot,
+            1.15,
+            cfg.petalColors[gp.colorIdx % cfg.petalColors.length],
+            gp.alpha * bloomNorm
+          );
+        }
+      }
+
+      /* 9. Orbiting Golden Fireflies */
       if (!reducedMotion.matches && stage === 'drift') {
         for (let i = 0; i < treeFireflies.length; i++) {
           const f = treeFireflies[i];
           const fx = f.x + Math.sin(timeSec * f.speed + f.phase) * f.ampX;
           const fy = f.y + Math.cos(timeSec * f.speed * 0.8 + f.phase) * f.ampY;
-          const a = (0.28 + 0.62 * (0.5 + 0.5 * Math.sin(timeSec * 2.4 + f.phase))) * (cfg.dark ? 0.95 : 0.55);
+          const a = (0.28 + 0.62 * (0.5 + 0.5 * Math.sin(timeSec * 2.4 + f.phase))) * (cfg.dark ? 0.92 : 0.48);
           ctx.save();
           ctx.globalAlpha = a;
           const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, f.r * 3.8);
@@ -871,9 +1261,9 @@
         }
       }
 
-      /* 7. Drifting Petals */
+      /* 10. Continuous Drifting Petals Detaching from Real Twigs */
       if (stage === 'drift' && !petalsPaused && !reducedMotion.matches) {
-        if (driftingPetals.length < 28 && Math.random() < dt * 5.2) {
+        if (driftingPetals.length < 38 && Math.random() < dt * 6.5) {
           spawnCanopyDriftPetal();
         }
       }
@@ -896,7 +1286,7 @@
         drawSinglePetal(ctx, p.x, p.y, p.size, p.rot, p.tilt, p.color, Math.max(0, p.alpha * fade));
       }
 
-      /* 8. Ripples & Gold Sparkles */
+      /* 11. Interactive Ripples & Gold Sparkles */
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.r += 125 * dt;
@@ -964,7 +1354,6 @@
       rafId = global.requestAnimationFrame(loop);
     }
 
-    /* Interactive Breeze & Burst Handlers */
     canvas.addEventListener('pointerdown', function (e) {
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -1016,7 +1405,7 @@
       start: startCeremony,
       replay: startCeremony,
       burstCenter: function () {
-        spawnBurst(width * 0.5, height * 0.34, 34);
+        spawnBurst(width * 0.48, height * 0.34, 34);
       },
       setPetalsPaused: function (val) {
         petalsPaused = val;
