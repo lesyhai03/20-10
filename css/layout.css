@@ -1,0 +1,385 @@
+/* ==========================================================================
+   Layout & Responsive Architecture (Mobile-First: 375 / 768 / 1024 / 1440)
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: var(--space-8);
+  }
+}
+
+/* Top Navigation Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--dur-normal) var(--ease-in-out),
+              border-color var(--dur-normal) var(--ease-in-out);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .header-inner {
+    gap: var(--space-4);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--color-text);
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .brand {
+    gap: var(--space-3);
+  }
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-gold-border);
+  background: var(--color-surface-tint);
+  display: grid;
+  place-items: center;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Primary Nav */
+.site-nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (min-width: 920px) {
+  .site-nav {
+    display: flex;
+  }
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out-quart),
+              background-color var(--dur-fast) var(--ease-out-quart);
+}
+
+.nav-link:hover {
+  color: var(--color-text);
+  background-color: var(--color-primary-soft);
+}
+
+.nav-link.is-active {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Mobile Nav Strip (Visible < 920px) */
+.mobile-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: var(--header-height);
+  z-index: calc(var(--z-header) - 1);
+}
+
+.mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-nav .nav-link {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0 9px;
+  font-size: 0.75rem;
+  min-height: 36px;
+}
+
+@media (min-width: 920px) {
+  .mobile-nav {
+    display: none;
+  }
+}
+
+/* Main Content Wrapper */
+.site-main {
+  position: relative;
+  z-index: var(--z-stage);
+  padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Section Rhythm */
+.section {
+  padding-block: var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: var(--space-16);
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: var(--space-20);
+  }
+}
+
+.section-header {
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: center;
+  margin-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section-lead {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  max-width: 56ch;
+}
+
+/* ==========================================================================
+   Hero Ceremony Stage (Asymmetric Editorial Split)
+   ========================================================================== */
+.hero-section {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+@media (min-width: 1024px) {
+  .hero-section {
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-16);
+  }
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+@media (min-width: 920px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: var(--space-8);
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Milestone Countdown Band
+   ========================================================================== */
+.milestone-band {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .milestone-band {
+    grid-template-columns: 1fr auto;
+    padding: var(--space-8) var(--space-10);
+  }
+}
+
+/* ==========================================================================
+   Floral Tribute Bouquet Grid
+   ========================================================================== */
+.tribute-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .tribute-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .tribute-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+/* ==========================================================================
+   Studio Layout (Form + Live Preview Card)
+   ========================================================================== */
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .studio-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: var(--space-10);
+  }
+}
+
+.studio-preview-sticky {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .studio-preview-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+/* ==========================================================================
+   Wishes Guestbook Layout
+   ========================================================================== */
+.wishes-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .wishes-layout {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.wishes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .wishes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Footer */
+.site-footer {
+  position: relative;
+  z-index: var(--z-stage);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding-block: var(--space-10);
+  padding-bottom: calc(var(--space-16) + 56px);
+}
+
+@media (min-width: 768px) {
+  .site-footer {
+    padding-bottom: var(--space-12);
+  }
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+.footer-quote {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  color: var(--color-text);
+  max-width: 48ch;
+}
+
+.footer-meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

@@ -1,46 +1,770 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi" data-theme="dark">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Chuc mung ngay 20/10</title>
-    <link type="text/css" rel="stylesheet" href="./asset/style.css">
-    <script type="text/javascript" src="./asset/jquery.min.js"></script>
-    <script type="text/javascript" src="./asset/jscex.min.js"></script>
-    <script type="text/javascript" src="./asset/jscex-parser.js"></script>
-    <script type="text/javascript" src="./asset/jscex-jit.js"></script>
-    <script type="text/javascript" src="./asset/jscex-builderbase.min.js"></script>
-    <script type="text/javascript" src="./asset/jscex-async.min.js"></script>
-    <script type="text/javascript" src="./asset/jscex-async-powerpack.min.js"></script>
-    <script type="text/javascript" src="./asset/functions.js" charset="utf-8"></script>
-    <script type="text/javascript" src="./asset/love.js" charset="utf-8"></script>
-</head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Thiệp chúc mừng Ngày Phụ nữ Việt Nam 20/10 sang trọng — trải nghiệm hoa anh đào nở tương tác, bức thư tinh tế, nhạc nền dịu êm và xưởng chế tác thiệp gửi người thương.">
+  <meta name="theme-color" content="#10070B">
+  <title>20·10 Atelier — Chúc Mừng Ngày Phụ Nữ Việt Nam</title>
 
-<body>
-    <div id="main">
-        <div id="wrap">
-            <div id="text" style="font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif ;">
-                <div id="code">
-                    <font color="#000"><span class="say">Chúc mừng 20/10 đến những bông hoa rực rỡ nhất – một nửa xinh đẹp của thế giới!🌸</span><br>
-                        <span class="say"> </span><br>
-                        <span class="say">Dù cậu là ai, đang ở đâu. Mới quen hay là bạn học cũ nè, tớ đều nhớ tới các cậu và gửi các cậu bức thư siêu siêu cute này.</span><br>
-                        <span class="say">Nhân ngày 20/10 này, tớ xin chúc cậu mãi xinh đẹp, đáng yêu, luôn hạnh phúc. Chúc cậu luôn gặp may mắn trong cuộc sống và vui vẻ mọi lúc mọi nơi.</span><br>
-                        <span class="say">Chúc cậu ngày 20/10 thật vui vẻ và tràn đầy sự xinh đẹp cùng với nhiều yêu thương. </span><br>
-                        <span class="say"><span class="space"><img width="100px" height="100px" src="image/pngtree-beautiful-festive-flowers-bouquet-like-as-candies-with-light-blue-color-png-image_12802528.png" alt=""><br>
-                        <span class="say"><span class="space"></span> --Your friend-- </span>
-                    </font>
-                    </p>
-                </div>
-            </div>
-            <canvas id="canvas" width="1100" height="680"></canvas>
+  <!-- Unified Single Luxury Vietnamese Font (Be Vietnam Pro) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+  <!-- Design System & Stylesheets -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+</head>
+<body class="curtain-locked">
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+
+  <!-- Atmospheric Silk Aurora, Ambient Petals + Gold Stardust & Paper Grain -->
+  <div class="silk-aurora" aria-hidden="true"></div>
+  <canvas id="ambient-petals" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Cinematic Scene Transition Veil (Between Acts / Navigation) -->
+  <div id="scene-veil" class="scene-veil" aria-hidden="true">
+    <div class="scene-veil-sheet"></div>
+    <div class="scene-veil-emblem">
+      <span class="scene-veil-monogram">20 · 10</span>
+      <span id="scene-veil-label" class="scene-veil-label">Atelier Keepsake</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ACT 1 — 3D WAX-SEAL VELVET ENVELOPE & TWIN SILK CURTAINS
+       ====================================================================== -->
+  <section id="envelope-curtain" class="curtain" aria-label="Thiệp niêm phong chúc mừng ngày 20 tháng 10">
+    <div class="curtain-wing curtain-wing--left" aria-hidden="true"></div>
+    <div class="curtain-wing curtain-wing--right" aria-hidden="true"></div>
+    <div class="curtain-bloom" aria-hidden="true"></div>
+
+    <div class="envelope-stage">
+      <div class="envelope-3d">
+        <!-- Sculpted 3D Top Flap -->
+        <div class="envelope-flap-3d" aria-hidden="true">
+          <svg class="envelope-flap-svg" viewBox="0 0 540 126" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--env-flap-1)" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="var(--env-flap-2)" stop-opacity="0.88"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 0 L540 0 L270 112 Z" fill="url(#flapGrad)" stroke="var(--color-gold-border)" stroke-width="1.2"/>
+            <path d="M24 0 L270 98 L516 0" fill="none" stroke="var(--color-gold-border)" stroke-width="0.7" opacity="0.55"/>
+          </svg>
         </div>
 
+        <div class="envelope-slip">
+          <span class="eyebrow">Ngày Phụ Nữ Việt Nam · 20 Tháng 10</span>
+
+          <h2 class="envelope-title">
+            Một Phong Thư Nhỏ<br><span class="text-foil">Dành Riêng Cho Bạn</span>
+          </h2>
+
+          <p id="curtain-recipient" class="envelope-recipient">
+            Gửi đến Một Nửa Xinh Đẹp Của Thế Giới
+          </p>
+
+          <p class="envelope-subtitle">
+            Chạm vào dấu sáp đỏ để mở phong thư, đón màn hoa anh đào nở rộ và lắng nghe giai điệu dịu êm của ngày 20/10.
+          </p>
+        </div>
+
+        <div class="wax-seal-wrap">
+          <span class="wax-seal-pulse" aria-hidden="true"></span>
+          <span class="wax-seal-pulse-2" aria-hidden="true"></span>
+          <button type="button" id="open-seal-btn" class="wax-seal-btn" aria-label="Phá dấu sáp đỏ để mở thiệp chúc mừng 20 tháng 10">
+            <span class="wax-seal-monogram">
+              <span class="wax-seal-num">20·10</span>
+              <span class="wax-seal-caption">Mở thiệp</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="envelope-actions">
+          <button type="button" id="open-with-music-btn" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Mở thiệp kèm nhạc nền</span>
+          </button>
+
+          <button type="button" id="open-silent-btn" class="envelope-mute-btn">
+            Mở thiệp trong yên lặng (tắt nhạc)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       PERSISTENT TOP HEADER
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#thu-chuc-mung" class="brand" aria-label="20·10 Atelier — Về đầu trang">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 3c2.2 2.4 3.5 4.9 3.5 7.2a3.5 3.5 0 1 1-7 0C8.5 7.9 9.8 5.4 12 3Z"/>
+            <path d="M12 13.7V21"/>
+            <path d="M12 17c-2.5 0-4.5-1.4-5.5-3.5"/>
+            <path d="M12 18.5c2.4 0 4.3-1.2 5.2-3"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Atelier 20·10</span>
+          <span class="brand-sub">Keepsake Edition</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="#thu-chuc-mung" class="nav-link is-active" data-nav-target="thu-chuc-mung">Bức Thư</a>
+        <a href="#bo-hoa" class="nav-link" data-nav-target="bo-hoa">Bó Hoa Tri Ân</a>
+        <a href="#che-tac-thiep" class="nav-link" data-nav-target="che-tac-thiep">Chế Tác Thiệp</a>
+        <a href="#so-luu-but" class="nav-link" data-nav-target="so-luu-but">Sổ Lưu Bút</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle-btn" class="btn-icon" aria-label="Chuyển giao diện tối Nhung Đỏ" aria-pressed="false" title="Đổi giao diện Sáng / Tối">
+          <svg id="theme-icon-moon" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+          </svg>
+          <svg id="theme-icon-sun" class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+
+        <button type="button" id="header-share-btn" class="btn btn-secondary btn-sm">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+          </svg>
+          <span>Gửi tặng</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Horizontal Navigation -->
+  <nav class="mobile-nav" aria-label="Điều hướng nhanh trên di động">
+    <a href="#thu-chuc-mung" class="nav-link is-active" data-nav-target="thu-chuc-mung">Bức Thư</a>
+    <a href="#bo-hoa" class="nav-link" data-nav-target="bo-hoa">Bó Hoa</a>
+    <a href="#che-tac-thiep" class="nav-link" data-nav-target="che-tac-thiep">Chế Tác</a>
+    <a href="#so-luu-but" class="nav-link" data-nav-target="so-luu-but">Lưu Bút</a>
+  </nav>
+
+  <!-- ======================================================================
+       MAIN CONTENT
+       ====================================================================== -->
+  <main id="main-content" class="site-main" tabindex="-1">
+
+    <!-- ACT 2 — HERO CEREMONY STAGE (LETTER + INTERACTIVE SAKURA TREE) -->
+    <section id="thu-chuc-mung" class="hero-section" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-grid">
+
+          <!-- Left Column: Editorial Letter Stationery -->
+          <article class="lux-card letter-card" aria-label="Bức thư chúc mừng ngày 20 tháng 10">
+            <div>
+              <div class="letter-top">
+                <span class="letter-issue">Số Đặc Biệt · 20/10</span>
+                <button type="button" id="replay-ceremony-btn" class="btn btn-ghost btn-sm">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                  <span>Xem lại nghi thức</span>
+                </button>
+              </div>
+
+              <div class="letter-salutation" style="margin-top: var(--space-5); margin-bottom: var(--space-5);">
+                <h1 id="hero-heading" class="letter-heading">
+                  Chúc Mừng Ngày<br><em>Phụ Nữ Việt Nam</em> 20/10
+                </h1>
+                <p id="letter-to-display" class="letter-to-line">
+                  Gửi đến một nửa xinh đẹp của thế giới,
+                </p>
+              </div>
+
+              <!-- Live Editorial Letter Body -->
+              <div id="letter-body" class="letter-body" aria-live="off">
+                <!-- Populated dynamically by letter-flow.js -->
+              </div>
+            </div>
+
+            <div>
+              <!-- Keepsake Crimson Rose Medallion Reveal -->
+              <div id="letter-keepsake" class="letter-keepsake">
+                <div class="rose-medallion">
+                  <div class="rose-frame">
+                    <img
+                      src="./image/pngtree-beautiful-festive-flowers-bouquet-like-as-candies-with-light-blue-color-png-image_12802528.png"
+                      alt="Bàn tay nâng niu một bông hồng đỏ thắm chúc mừng ngày 20 tháng 10"
+                      width="64"
+                      height="64"
+                    >
+                  </div>
+                  <div class="rose-meta">
+                    <span class="rose-label">Gửi trọn yêu thương</span>
+                    <span id="letter-signature-display" class="letter-signature">— Your friend —</span>
+                  </div>
+                </div>
+
+                <button type="button" id="accept-rose-btn" class="btn btn-gold btn-sm" aria-pressed="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                  </svg>
+                  <span id="accept-rose-label">Nhận bông hồng này</span>
+                </button>
+              </div>
+
+              <!-- Letter Reading Controls -->
+              <div class="letter-controls" style="margin-top: var(--space-5);">
+                <div class="letter-control-group">
+                  <button type="button" id="toggle-typing-btn" class="btn btn-secondary btn-sm" aria-pressed="false">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="6" y="4" width="4" height="16" rx="1"/>
+                      <rect x="14" y="4" width="4" height="16" rx="1"/>
+                    </svg>
+                    <span id="toggle-typing-label">Tạm dừng đọc</span>
+                  </button>
+
+                  <button type="button" id="reveal-all-btn" class="btn btn-ghost btn-sm">
+                    <span>Hiện toàn bộ thư</span>
+                  </button>
+                </div>
+
+                <a href="#che-tac-thiep" class="btn btn-primary btn-sm">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                  <span>Viết thiệp của bạn</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Right Column: Interactive Procedural Sakura Canvas Stage -->
+          <div class="lux-card tree-stage" aria-label="Sân khấu cây hoa anh đào nở tương tác">
+            <div class="tree-stage-header">
+              <div class="ceremony-steps" role="list" aria-label="Tiến trình nở hoa">
+                <span class="step-pill is-active" data-stage="seed" role="listitem">
+                  <span class="step-pill-dot" aria-hidden="true"></span>Gieo mầm
+                </span>
+                <span class="step-pill" data-stage="grow" role="listitem">
+                  <span class="step-pill-dot" aria-hidden="true"></span>Vươn cành
+                </span>
+                <span class="step-pill" data-stage="bloom" role="listitem">
+                  <span class="step-pill-dot" aria-hidden="true"></span>Nở hoa
+                </span>
+                <span class="step-pill" data-stage="drift" role="listitem">
+                  <span class="step-pill-dot" aria-hidden="true"></span>Hương bay
+                </span>
+              </div>
+
+              <button type="button" id="toggle-petals-btn" class="btn btn-ghost btn-sm" style="padding: 0 10px;" aria-pressed="false">
+                <span id="toggle-petals-label">Tạm dừng</span>
+              </button>
+            </div>
+
+            <div class="tree-canvas-wrap" id="tree-canvas-wrap">
+              <canvas id="sakura-canvas" aria-label="Hình họa tương tác cây hoa anh đào nở rộ cho ngày 20 tháng 10. Chạm hoặc nhấn vào tán cây để thả thêm cánh hoa." role="img"></canvas>
+            </div>
+
+            <div class="tree-stage-footer">
+              <span class="tree-hint">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v3M12 18v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M3 12h3M18 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+                </svg>
+                <span>Chạm lên tán hoa để thả cơn mưa cánh anh đào</span>
+              </span>
+
+              <button type="button" id="burst-petals-btn" class="btn btn-secondary btn-sm">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.5 14.5 9l6.5 2.5-6.5 2.5L12 20.5 9.5 14 3 11.5 9.5 9 12 2.5Z"/>
+                </svg>
+                <span>Thả cánh hoa</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONE & 20/10 TIMEPIECE RIBBON -->
+    <section class="section" style="padding-block: var(--space-6);" aria-labelledby="milestone-heading">
+      <div class="container">
+        <div class="lux-card milestone-band reveal">
+          <div class="milestone-copy">
+            <span id="milestone-eyebrow" class="eyebrow eyebrow--left">Nhịp Thời Gian Yêu Thương</span>
+            <h2 id="milestone-heading" class="milestone-title">Đếm ngược đến Ngày Phụ Nữ Việt Nam 20/10</h2>
+            <p id="milestone-desc" class="milestone-desc">
+              Mỗi ngày trôi qua đều xứng đáng được trân trọng — bạn có thể đặt ngày kỷ niệm riêng trong mục Chế Tác Thiệp.
+            </p>
+          </div>
+
+          <div class="timer-grid" role="timer" aria-live="off" aria-label="Bộ đếm thời gian ngày 20 tháng 10">
+            <div class="timer-unit">
+              <span id="timer-days" class="timer-value">00</span>
+              <span class="timer-label">Ngày</span>
+            </div>
+            <div class="timer-unit">
+              <span id="timer-hours" class="timer-value">00</span>
+              <span class="timer-label">Giờ</span>
+            </div>
+            <div class="timer-unit">
+              <span id="timer-minutes" class="timer-value">00</span>
+              <span class="timer-label">Phút</span>
+            </div>
+            <div class="timer-unit">
+              <span id="timer-seconds" class="timer-value">00</span>
+              <span class="timer-label">Giây</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3A — FLORAL TRIBUTE BOUQUET -->
+    <section id="bo-hoa" class="section" aria-labelledby="bouquet-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Bộ Sưu Tập Lời Chúc</span>
+          <h2 id="bouquet-heading">Những Đóa Hoa Dành Riêng Cho Phái Đẹp</h2>
+          <p class="section-lead">
+            Mỗi đóa hoa mang một lời chúc tinh tế. Hãy chọn những đóa hoa bạn yêu thích để kết thành bó hoa kỷ niệm 20/10 mang dấu ấn của riêng mình.
+          </p>
+        </header>
+
+        <div class="bouquet-toolbar reveal">
+          <div class="bouquet-status">
+            <span id="bouquet-count-badge" class="bouquet-badge" aria-live="polite">0 / 6 đóa hoa</span>
+            <span id="bouquet-status-text">Chạm vào từng đóa hoa bên dưới để kết thành bó hoa của bạn.</span>
+          </div>
+
+          <div class="letter-control-group">
+            <button type="button" id="collect-all-flowers-btn" class="btn btn-secondary btn-sm">
+              <span>Chọn trọn bộ 6 đóa</span>
+            </button>
+            <button type="button" id="open-bouquet-modal-btn" class="btn btn-primary btn-sm">
+              <span>Xem bó hoa đã kết</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tribute-grid" class="tribute-grid reveal">
+          <!-- Populated dynamically by wishes.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3B — PERSONALIZATION & KEEPSAKE CARD STUDIO -->
+    <section id="che-tac-thiep" class="section" aria-labelledby="studio-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Atelier Cá Nhân Hóa</span>
+          <h2 id="studio-heading">Xưởng Chế Tác Thiệp Gửi Người Thương</h2>
+          <p class="section-lead">
+            Tùy chỉnh tên người nhận, lời chúc, giai điệu và sắc màu. Bạn có thể áp dụng trực tiếp, sao chép liên kết gửi tặng hoặc tải về tấm thiệp ảnh chất lượng cao.
+          </p>
+        </header>
+
+        <div class="studio-grid reveal">
+          <!-- Studio Form Panel -->
+          <div class="card-panel">
+            <form id="studio-form" class="form-stack" novalidate>
+              <!-- Accessible Error Summary -->
+              <div id="studio-error-summary" class="error-summary" role="alert" tabindex="-1" hidden>
+                <div class="error-summary-title">Vui lòng kiểm tra lại các trường sau:</div>
+                <ul id="studio-error-list" class="error-summary-list"></ul>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="field">
+                <span class="field-label">Chọn nhanh phong cách lời chúc</span>
+                <div id="preset-chips" class="chip-group" role="group" aria-label="Mẫu lời chúc có sẵn">
+                  <!-- Populated by studio.js -->
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label class="field-label" for="input-recipient">
+                    <span>Người nhận <span class="field-required" aria-hidden="true">*</span></span>
+                  </label>
+                  <input
+                    id="input-recipient"
+                    name="recipient"
+                    type="text"
+                    class="field-input"
+                    maxlength="60"
+                    placeholder="Ví dụ: Mẹ yêu, Minh Anh, Hội chị em..."
+                    autocomplete="off"
+                    aria-describedby="helper-recipient error-recipient"
+                    required
+                  >
+                  <span id="helper-recipient" class="field-helper">Hiển thị trên phong bì niêm phong và dòng mở đầu bức thư.</span>
+                  <span id="error-recipient" class="field-error" role="alert"></span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="input-sender">
+                    <span>Người gửi <span class="field-required" aria-hidden="true">*</span></span>
+                  </label>
+                  <input
+                    id="input-sender"
+                    name="sender"
+                    type="text"
+                    class="field-input"
+                    maxlength="50"
+                    placeholder="Ví dụ: Hải, Your friend..."
+                    autocomplete="name"
+                    aria-describedby="helper-sender error-sender"
+                    required
+                  >
+                  <span id="helper-sender" class="field-helper">Chữ ký nghệ thuật ở cuối bức thư và thiệp ảnh.</span>
+                  <span id="error-sender" class="field-error" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="input-message">
+                  <span>Nội dung bức thư <span class="field-required" aria-hidden="true">*</span></span>
+                  <span id="message-char-count" class="field-count">0 / 600</span>
+                </label>
+                <textarea
+                  id="input-message"
+                  name="message"
+                  class="field-textarea"
+                  maxlength="600"
+                  placeholder="Viết những lời chúc chân thành nhất gửi tới người phụ nữ bạn trân quý..."
+                  aria-describedby="helper-message error-message"
+                  required
+                ></textarea>
+                <span id="helper-message" class="field-helper">Xuống dòng để tạo các đoạn văn nhịp nhàng khi chữ chạy trên thiệp.</span>
+                <span id="error-message" class="field-error" role="alert"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label class="field-label" for="input-track">Giai điệu nền mặc định</label>
+                  <select id="input-track" name="track" class="field-select">
+                    <option value="0">Giai Điệu 20/10 (Nhẹ nhàng)</option>
+                    <option value="1">I Do — 911 (Lãng mạn)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="input-milestone">Ngày kỷ niệm riêng (tùy chọn)</label>
+                  <input
+                    id="input-milestone"
+                    name="milestone"
+                    type="date"
+                    class="field-input"
+                    aria-describedby="helper-milestone"
+                  >
+                  <span id="helper-milestone" class="field-helper">Để trống nếu muốn đếm ngược đến ngày 20/10.</span>
+                </div>
+              </div>
+
+              <div class="studio-actions">
+                <button type="submit" id="apply-studio-btn" class="btn btn-primary">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                  </svg>
+                  <span>Áp dụng &amp; Xem thiệp ngay</span>
+                </button>
+
+                <button type="button" id="copy-link-btn" class="btn btn-secondary">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                  </svg>
+                  <span>Sao chép link gửi tặng</span>
+                </button>
+
+                <button type="button" id="download-card-btn" class="btn btn-gold">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <path d="m7 10 5 5 5-5"/>
+                    <path d="M12 15V3"/>
+                  </svg>
+                  <span>Tải thiệp ảnh PNG</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Live Keepsake Card Preview -->
+          <div class="studio-preview-sticky">
+            <div class="keepsake-preview" aria-label="Bản xem trước trực tiếp thiệp ảnh kỷ niệm">
+              <div class="keepsake-preview-top">
+                <span class="eyebrow">20 Tháng 10</span>
+                <div class="keepsake-preview-title">Chúc Mừng Ngày Phụ Nữ Việt Nam</div>
+                <div id="preview-to" class="keepsake-preview-to">Gửi Một nửa xinh đẹp của thế giới</div>
+              </div>
+
+              <div id="preview-body" class="keepsake-preview-body"></div>
+
+              <div class="keepsake-preview-bottom">
+                <img
+                  class="keepsake-preview-rose"
+                  src="./image/pngtree-beautiful-festive-flowers-bouquet-like-as-candies-with-light-blue-color-png-image_12802528.png"
+                  alt=""
+                  aria-hidden="true"
+                  width="54"
+                  height="54"
+                >
+                <div id="preview-sig" class="keepsake-preview-sig">— Your friend —</div>
+              </div>
+            </div>
+            <p class="keepsake-preview-caption">
+              Bản xem trước trực tiếp · Tải xuống định dạng ảnh 1200×1500 sắc nét để gửi qua tin nhắn hoặc in lưu niệm.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3C — WISHES GUESTBOOK WALL -->
+    <section id="so-luu-but" class="section" aria-labelledby="wishes-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="eyebrow">Lưu Giữ Khoảnh Khắc</span>
+          <h2 id="wishes-heading">Sổ Lưu Bút Lời Chúc 20/10</h2>
+          <p class="section-lead">
+            Để lại một lời chúc nhỏ mang theo hương hoa để lan tỏa niềm vui đến những người phụ nữ tuyệt vời quanh bạn.
+          </p>
+        </header>
+
+        <div class="wishes-layout reveal">
+          <!-- Add Wish Form -->
+          <div class="card-panel">
+            <h3 style="margin-bottom: var(--space-4);">Ghim lời chúc mới</h3>
+            <form id="wish-form" class="form-stack" novalidate>
+              <div class="field">
+                <label class="field-label" for="wish-author-input">
+                  <span>Tên của bạn <span class="field-required" aria-hidden="true">*</span></span>
+                </label>
+                <input
+                  id="wish-author-input"
+                  name="author"
+                  type="text"
+                  class="field-input"
+                  maxlength="40"
+                  placeholder="Ví dụ: Minh Khang"
+                  aria-describedby="wish-author-error"
+                  required
+                >
+                <span id="wish-author-error" class="field-error" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="wish-category-select">Gửi đến</label>
+                <select id="wish-category-select" name="category" class="field-select">
+                  <option value="Bạn bè">Bạn bè</option>
+                  <option value="Gia đình">Gia đình &amp; Mẹ</option>
+                  <option value="Yêu thương">Người thương</option>
+                  <option value="Đồng nghiệp">Đồng nghiệp</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="wish-text-input">
+                  <span>Lời chúc <span class="field-required" aria-hidden="true">*</span></span>
+                  <span id="wish-char-count" class="field-count">0 / 240</span>
+                </label>
+                <textarea
+                  id="wish-text-input"
+                  name="text"
+                  class="field-textarea"
+                  style="min-height: 108px;"
+                  maxlength="240"
+                  placeholder="Chúc bạn luôn rực rỡ, bình an và được yêu thương mỗi ngày..."
+                  aria-describedby="wish-text-error"
+                  required
+                ></textarea>
+                <span id="wish-text-error" class="field-error" role="alert"></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z"/>
+                  <path d="M22 2 11 13"/>
+                </svg>
+                <span>Ghim lên sổ lưu bút</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Wishes Wall List -->
+          <div>
+            <div class="wishes-toolbar">
+              <div id="wish-filter-chips" class="chip-group" role="group" aria-label="Lọc lời chúc theo đối tượng">
+                <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Tất cả</button>
+                <button type="button" class="chip" data-filter="Gia đình" aria-pressed="false">Gia đình</button>
+                <button type="button" class="chip" data-filter="Bạn bè" aria-pressed="false">Bạn bè</button>
+                <button type="button" class="chip" data-filter="Yêu thương" aria-pressed="false">Yêu thương</button>
+                <button type="button" class="chip" data-filter="Đồng nghiệp" aria-pressed="false">Đồng nghiệp</button>
+              </div>
+              <span id="wish-count-label" class="field-count" aria-live="polite">0 lời chúc</span>
+            </div>
+
+            <div id="wishes-grid" class="wishes-grid">
+              <!-- Populated dynamically by wishes.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="eyebrow">Atelier 20·10</span>
+      <p class="footer-quote">
+        “Mỗi người phụ nữ là một đóa hoa duy nhất — rực rỡ theo cách riêng và dịu dàng làm đẹp cho thế giới.”
+      </p>
+      <p class="footer-meta">
+        Chế tác dành riêng cho Ngày Phụ Nữ Việt Nam 20/10 · Lưu giữ và lan tỏa yêu thương.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       FLOATING MINI AUDIO DECK (DUAL TRACK: nhac.mp3 & I-Do-911.mp3)
+       ====================================================================== -->
+  <aside id="audio-deck" class="audio-deck" aria-label="Trình phát nhạc nền">
+    <button type="button" id="audio-play-btn" class="audio-play-btn" aria-label="Phát nhạc nền" aria-pressed="false">
+      <svg id="audio-icon-play" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/>
+      </svg>
+      <svg id="audio-icon-pause" class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+        <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
+        <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+
+    <div class="audio-meta">
+      <div class="audio-track-row">
+        <span class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span id="audio-track-title" class="audio-track-name">Giai Điệu 20/10</span>
+      </div>
+      <span id="audio-track-artist" class="audio-artist">Nhạc nền dịu êm</span>
+      <div class="audio-progress" aria-hidden="true">
+        <div id="audio-progress-fill" class="audio-progress-fill"></div>
+      </div>
     </div>
 
-    <audio id="myAudio" autoplay="autoplay" volume="0.1">
-        <source src="music/nhac.mp3" type="audio/mp3" />
-    </audio>
+    <div class="audio-controls">
+      <button type="button" id="audio-next-btn" class="audio-mini-btn" aria-label="Chuyển bài nhạc tiếp theo" title="Đổi bài nhạc">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="5 4 15 12 5 20 5 4"/>
+          <line x1="19" y1="5" x2="19" y2="19"/>
+        </svg>
+      </button>
 
+      <button type="button" id="audio-mute-btn" class="audio-mini-btn" aria-label="Tắt tiếng nhạc nền" aria-pressed="false" title="Bật / Tắt âm thanh">
+        <svg id="audio-icon-vol" class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="audio-icon-muted" class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="22" y1="9" x2="16" y2="15"/>
+          <line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+      </button>
+    </div>
+
+    <audio id="bg-audio" preload="metadata" loop></audio>
+  </aside>
+
+  <!-- ======================================================================
+       MODALS (BOUQUET SUMMARY & SHARE LINK)
+       ====================================================================== -->
+  <div id="bouquet-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bouquet-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow eyebrow--left">Bó Hoa Kỷ Niệm</span>
+          <h3 id="bouquet-modal-title" style="margin-top: var(--space-1);">Bó Hoa 20/10 Của Bạn</h3>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="bouquet-modal" aria-label="Đóng hộp thoại bó hoa">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="bouquet-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow eyebrow--left">Chia Sẻ Yêu Thương</span>
+          <h3 id="share-modal-title" style="margin-top: var(--space-1);">Liên Kết Thiệp 20/10</h3>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="share-modal" aria-label="Đóng hộp thoại chia sẻ">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="milestone-desc">
+          Gửi liên kết bên dưới cho người nhận — khi mở ra, tên và lời chúc của bạn sẽ hiện lên ngay trên phong bì niêm phong.
+        </p>
+        <div class="field">
+          <label class="field-label" for="share-link-input">Đường dẫn thiệp cá nhân hóa</label>
+          <input id="share-link-input" type="text" class="field-input" readonly>
+        </div>
+        <div class="studio-actions">
+          <button type="button" id="modal-copy-btn" class="btn btn-primary">
+            <span>Sao chép liên kết</span>
+          </button>
+          <button type="button" class="btn btn-secondary" data-close-modal="share-modal">
+            <span>Đóng</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Notification Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modular Vanilla JS (Works over both file:// and HTTP) -->
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/canvas-engine.js"></script>
+  <script defer src="./js/audio-player.js"></script>
+  <script defer src="./js/letter-flow.js"></script>
+  <script defer src="./js/wishes.js"></script>
+  <script defer src="./js/studio.js"></script>
+  <script defer src="./js/app.js"></script>
 </body>
-<script src="./asset/script.js"></script>
-
 </html>
